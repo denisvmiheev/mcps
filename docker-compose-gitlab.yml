@@ -1,0 +1,19 @@
+name: gitlab
+
+services:
+  gitlab-mcp:
+    image: zereight050/gitlab-mcp:latest
+    container_name: gitlab-mcp
+    ports:
+      - "${PORT:-3002}:3002"
+    environment:
+      - GITLAB_PERSONAL_ACCESS_TOKEN=${GITLAB_PERSONAL_ACCESS_TOKEN}
+      - GITLAB_API_URL=${GITLAB_API_URL:-https://gitlab.com/api/v4}
+      - NODE_EXTRA_CA_CERTS=/app/cert.pem
+      - SSE=true
+      - PORT=3002
+      - HOST=0.0.0.0
+      - GITLAB_READ_ONLY_MODE=${GITLAB_READ_ONLY_MODE:-false}
+    volumes:
+      - ./cert.pem:/app/cert.pem
+    restart: unless-stopped

@@ -1,0 +1,151 @@
+name: 1c-mcps
+
+services:
+
+  # ==========================================================================
+  # MCP-серверы 1С
+  # ==========================================================================
+
+  1c-code-checker:
+    image: comol/1c-code-checker:latest
+    container_name: 1c-workmate-code-checker
+    ports:
+      - "8007:8007"
+    environment:
+      - ONEC_AI_TOKEN=${ONEC_AI_TOKEN}
+      - LICENSE_KEY=${LICENSE_KEY_CODE_CHECKER}
+
+  1c-syntaxcheck-mcp:
+    image: comol/1c_syntaxcheck_mcp:latest
+    container_name: syntaxcheck-bsl-language
+    ports:
+      - "8002:8002"
+    environment:
+      - LICENSE_KEY=${LICENSE_KEY_SYNTAXCHECK}
+
+  ssl-server:
+    image: comol/mcp_ssl_server:latest
+    container_name: ssl-library
+    ports:
+      - "8008:8008"
+    environment:
+      - LICENSE_KEY=${LICENSE_KEY_SSL}
+      - SSL_VERSION=${SSL_VERSION}
+      - RESET_CACHE=${RESET_CACHE:-false}
+      - RESET_DATABASE=${RESET_DATABASE:-false}
+      - OPENAI_API_BASE=${OPENAI_API_BASE}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_MODEL=${OPENAI_MODEL}
+      - EMBEDDING_INPUT_TYPE_ENABLED=false
+    volumes:
+      - ${PATH_SSL_DB}:/app/chroma_db
+
+  1c-platform-help:
+    image: comol/1c_help_mcp:latest
+    container_name: platform-help
+    ports:
+      - "8003:8003"
+    environment:
+      - RESET_CACHE=${RESET_CACHE:-false}
+      - RESET_DATABASE=${RESET_DATABASE:-false}
+      - USESSE=false
+      - LICENSE_KEY=${LICENSE_KEY_PLATFORM_HELP}
+      - 1C_BIN_PATH=/1c_docs
+      - OPENAI_API_BASE=${OPENAI_API_BASE}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_MODEL=${OPENAI_MODEL}
+    volumes:
+      - ${PATH_1C_BIN}:/1c_docs
+      - ${PATH_PLATFORM_HELP_DB}:/app/chroma_db
+      - ${PATH_PLATFORM_HELP_CACHE}:/app/model_cache
+
+  templates-fastcode:
+    image: comol/template-search-mcp:latest
+    container_name: template-fastcode-im
+    ports:
+      - "8004:8004"
+    environment:
+      - LICENSE_KEY=${LICENSE_KEY_TEMPLATES}
+      - RESET_CACHE=${RESET_CACHE:-false}
+      - RESET_DATABASE=${RESET_DATABASE:-false}
+      - OPENAI_API_BASE=${OPENAI_API_BASE}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_MODEL=${OPENAI_MODEL}
+    volumes:
+      - ${PATH_TEMPLATES_DATA}:/app/data
+
+#  1c-code-metadata-mcp:
+#    image: comol/1c_code_metadata_mcp
+#    container_name: code-metadata
+#    ports:
+#      - "8000:8000"
+#    environment:
+#      - LICENSE_KEY=${LICENSE_KEY_CODE_METADATA}
+#      - METADATA_PATH=/app/metadata
+#      - CODE_PATH=/app/code
+#      - OPENAI_API_BASE=${OPENAI_API_BASE}
+#      - OPENAI_API_KEY=${OPENAI_API_KEY}
+#      - OPENAI_MODEL=${OPENAI_MODEL}
+#    volumes:
+#      - ${PATH_CODE_METADATA_METADATA}:/app/metadata
+#      - ${PATH_CODE_METADATA_CODE}:/app/code
+#      - ${PATH_CODE_METADATA_CACHE}:/app/chroma_db
+
+  # ==========================================================================
+  # MCP Forms Server
+  # Поиск схем форм и примеров через MCP-протокол
+  # Конфигурация: FormsServer/.env
+  # ==========================================================================
+
+  #mcp-forms-server:
+  #  image: comol/1c_forms:latest
+  #  container_name: forms-generator-server
+  #  
+  #  ports:
+  #    - "${FORMS_PORT:-8011}:${FORMS_PORT:-8011}"
+  #    - "${FORMS_HEALTH_PORT:-8012}:8012"
+  #  
+  #  volumes:
+  #    - ${FORMS_DATABASES_PATH}:/databases
+  #    - ${FORMS_MAIN_REPO}:/repo
+  #    - mcp_model_cache:/app/model_cache
+  #  
+  #  env_file:
+  #    - FormsServer/.env
+  #  
+  #  environment:
+  #    - DATABASES_PATH=/databases
+  #    - MAIN_REPO=/repo
+  #  
+  #  healthcheck:
+  #    test: ["CMD", "curl", "-f", "http://localhost:8012/health"]
+  #    interval: 30s
+  #    timeout: 10s
+  #    retries: 3
+  #    start_period: 60s
+  #  
+  #  networks:
+  #    - mcp-net
+
+    # Resource limits (optional, uncomment to enable)
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '2'
+    #       memory: 4G
+    #     reservations:
+    #       cpus: '0.5'
+    #       memory: 1G
+
+   # logging:
+   #   driver: "json-file"
+   #   options:
+   #     max-size: "10m"
+   #     max-file: "3"
+
+networks:
+  mcp-net:
+    driver: bridge
+
+volumes:
+  mcp_model_cache:

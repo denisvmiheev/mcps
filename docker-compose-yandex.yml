@@ -1,0 +1,29 @@
+name: yandex
+
+services:
+
+  yandex-wiki-mcp:
+    image: ghcr.io/aponkratov/ya-yandex-wiki-mcp:latest
+    container_name: yandex-wiki-mcp
+    ports:
+      - "${WIKI_PORT}:8000"
+    env_file:
+      - .env
+    environment:
+      - TRANSPORT=streamable-http
+      - WIKI_READ_ONLY=true
+      - WIKI_ORG_ID=${ORG_ID}
+      - WIKI_TOKEN=${WIKI_TOKEN}
+    restart: unless-stopped
+
+  yandex-tracker-mcp:
+    image: ghcr.io/aikts/yandex-tracker-mcp:latest
+    container_name: yandex-tracker-mcp
+    ports:
+      - "${TRACKER_PORT}:8000"
+    env_file:
+      - .env
+    environment:
+      - TRANSPORT=streamable-http
+      - TRACKER_ORG_ID=${ORG_ID}
+      - TRACKER_TOKEN=${TRACKER_TOKEN}

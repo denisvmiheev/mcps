@@ -1,0 +1,8 @@
+﻿# Environment variables
+.env
+
+# Certificates and keys
+*.pem
+*.crt
+*.key
+cert.pem/
