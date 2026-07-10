@@ -15,5 +15,5 @@ services:
       - HOST=0.0.0.0
       - GITLAB_READ_ONLY_MODE=${GITLAB_READ_ONLY_MODE:-false}
     volumes:
-      - ./cert.pem:/app/cert.pem
+      - ./gitlab-cert.pem:/app/cert.pem
     restart: unless-stopped
