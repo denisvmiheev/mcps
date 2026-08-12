@@ -6,22 +6,22 @@ services:
   # MCP-серверы 1С
   # ==========================================================================
 
-  1c-code-checker:
-    image: comol/1c-code-checker:latest
-    container_name: 1c-workmate-code-checker
-    ports:
-      - "8007:8007"
-    environment:
-      - ONEC_AI_TOKEN=${ONEC_AI_TOKEN}
-      - LICENSE_KEY=${LICENSE_KEY_CODE_CHECKER}
+  #1c-code-checker:
+  #  image: comol/1c-code-checker:latest
+  #  container_name: 1c-workmate-code-checker
+  #  ports:
+  #    - "8007:8007"
+  #  environment:
+  #    - ONEC_AI_TOKEN=${ONEC_AI_TOKEN}
+  #    - LICENSE_KEY=${LICENSE_KEY_CODE_CHECKER}
 
-  1c-syntaxcheck-mcp:
-    image: comol/1c_syntaxcheck_mcp:latest
-    container_name: syntaxcheck-bsl-language
-    ports:
-      - "8002:8002"
-    environment:
-      - LICENSE_KEY=${LICENSE_KEY_SYNTAXCHECK}
+  #1c-syntaxcheck-mcp:
+  #  image: comol/1c_syntaxcheck_mcp:latest
+  #  container_name: syntaxcheck-bsl-language
+  #  ports:
+  #    - "8002:8002"
+  #  environment:
+  #    - LICENSE_KEY=${LICENSE_KEY_SYNTAXCHECK}
 
   ssl-server:
     image: comol/mcp_ssl_server:latest
@@ -90,6 +90,32 @@ services:
 #      - ${PATH_CODE_METADATA_METADATA}:/app/metadata
 #      - ${PATH_CODE_METADATA_CODE}:/app/code
 #      - ${PATH_CODE_METADATA_CACHE}:/app/chroma_db
+
+  # ==========================================================================
+  # v8std MCP Server
+  # Локальная документация/справочник 1С через MCP
+  # ==========================================================================
+
+  v8std-mcp:
+    container_name: v8std-mcp
+    build:
+      context: ${PATH_V8STD_REPO}
+      dockerfile: docker-compose/docker/Dockerfile
+    restart: always
+    ports:
+      - "127.0.0.1:8765:8765"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ${PATH_V8STD_REPO}:/docs
+    working_dir: /docs
+    environment:
+      V8STD_MCP_GENERATE_INDEX: auto
+      V8STD_MCP_HOST: 0.0.0.0
+      V8STD_MCP_PORT: "8765"
+    entrypoint: ["/opt/v8std/scripts/run_v8std_mcp.sh"]
 
   # ==========================================================================
   # MCP Forms Server
