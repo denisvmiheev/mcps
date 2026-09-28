@@ -92,6 +92,32 @@ services:
 #      - ${PATH_CODE_METADATA_CACHE}:/app/chroma_db
 
   # ==========================================================================
+  # v8std MCP Server
+  # Локальная документация/справочник 1С через MCP
+  # ==========================================================================
+
+  v8std-mcp:
+    container_name: v8std-mcp
+    build:
+      context: ${PATH_V8STD_REPO}
+      dockerfile: docker-compose/docker/Dockerfile
+    restart: always
+    ports:
+      - "127.0.0.1:8765:8765"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ${PATH_V8STD_REPO}:/docs
+    working_dir: /docs
+    environment:
+      V8STD_MCP_GENERATE_INDEX: auto
+      V8STD_MCP_HOST: 0.0.0.0
+      V8STD_MCP_PORT: "8765"
+    entrypoint: ["/opt/v8std/scripts/run_v8std_mcp.sh"]
+
+  # ==========================================================================
   # MCP Forms Server
   # Поиск схем форм и примеров через MCP-протокол
   # Конфигурация: FormsServer/.env

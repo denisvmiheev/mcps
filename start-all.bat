@@ -1,6 +1,31 @@
-Copy
-
 @echo off
+setlocal
+ 
+echo.
+echo ============================================================
+echo  Checking Docker status...
+echo ============================================================
+ 
+:: Check if Docker is available
+docker info >nul 2>&1
+if %errorlevel% neq 0 (
+    echo Docker is not running. Attempting to start the service...
+    net start com.docker.service >nul 2>&1
+    if %errorlevel% neq 0 (
+        echo [INFO] Could not start service directly. Starting Docker Desktop application...
+        start "" "C:\Program Files\Docker\Docker\Docker Desktop.exe"
+    )
+    
+    echo Waiting for Docker to be ready...
+    :wait_docker
+    docker info >nul 2>&1
+    if %errorlevel% neq 0 (
+        timeout /t 2 /nobreak >nul
+        goto wait_docker
+    )
+    echo Docker is ready!
+)
+ 
 echo.
 echo ============================================================
 echo  Starting all MCP containers...

@@ -9,22 +9,13 @@ services:
     environment:
       # Ваша правильная переменная авторизации
       - GITLAB_PERSONAL_ACCESS_TOKEN=${GITLAB_PERSONAL_ACCESS_TOKEN}
-      - GITLAB_API_URL=${GITLAB_API_URL:-https://gitlab.com/api/v4}
-      
-      # Сетевой режим
+      - GITLAB_API_URL=${GITLAB_API_URL:-https://gitlab.lamoda.tech/api/v4}
+      - NODE_EXTRA_CA_CERTS=/app/cert.pem
       - SSE=true
       - PORT=3002
       - HOST=0.0.0.0
-      - REMOTE_AUTHORIZATION=false
-
-      # Новая обязательная защита для сетевого режима (придумайте любой секретный ключ)
+      - GITLAB_READ_ONLY_MODE=${GITLAB_READ_ONLY_MODE:-false}
       - SSE_AUTH_TOKEN=my_super_secret_mcp_pass_123
-
-      # Новый синтаксис прав, который вы указали (теперь он работает!)
-      - GITLAB_PERMISSION_MODE=modify
-
-      # Проброс вашего корпоративного/локального CA сертификата для работы Node.js с GitLab
-      - NODE_EXTRA_CA_CERTS=/app/cert.pem
     volumes:
       - ./gitlab-cert.pem:/app/cert.pem
     stdin_open: true
