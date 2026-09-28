@@ -6,22 +6,22 @@ services:
   # MCP-серверы 1С
   # ==========================================================================
 
-  1c-code-checker:
-    image: comol/1c-code-checker:latest
-    container_name: 1c-workmate-code-checker
-    ports:
-      - "8007:8007"
-    environment:
-      - ONEC_AI_TOKEN=${ONEC_AI_TOKEN}
-      - LICENSE_KEY=${LICENSE_KEY_CODE_CHECKER}
+  #1c-code-checker:
+  #  image: comol/1c-code-checker:latest
+  #  container_name: 1c-workmate-code-checker
+  #  ports:
+  #    - "8007:8007"
+  #  environment:
+  #    - ONEC_AI_TOKEN=${ONEC_AI_TOKEN}
+  #    - LICENSE_KEY=${LICENSE_KEY_CODE_CHECKER}
 
-  1c-syntaxcheck-mcp:
-    image: comol/1c_syntaxcheck_mcp:latest
-    container_name: syntaxcheck-bsl-language
-    ports:
-      - "8002:8002"
-    environment:
-      - LICENSE_KEY=${LICENSE_KEY_SYNTAXCHECK}
+  #1c-syntaxcheck-mcp:
+  #  image: comol/1c_syntaxcheck_mcp:latest
+  #  container_name: syntaxcheck-bsl-language
+  #  ports:
+  #    - "8002:8002"
+  #  environment:
+  #    - LICENSE_KEY=${LICENSE_KEY_SYNTAXCHECK}
 
   ssl-server:
     image: comol/mcp_ssl_server:latest
