@@ -17,13 +17,20 @@ services:
     restart: unless-stopped
 
   yandex-tracker-mcp:
-    image: ghcr.io/aikts/yandex-tracker-mcp:latest
+    # Upstream image + local issue_download_attachment tool (see yandex-tracker-mcp/Dockerfile)
+    build: ./yandex-tracker-mcp
+    image: yandex-tracker-mcp-local:latest
     container_name: yandex-tracker-mcp
     ports:
       - "${TRACKER_PORT}:8000"
+    volumes:
+      # Каталог для скачанных вложений на хосте; задаётся в .env абсолютным путём
+      - ${TRACKER_ATTACHMENTS_HOST_DIR:-./tracker-attachments}:/attachments
     env_file:
       - .env
     environment:
       - TRANSPORT=streamable-http
+      - TRACKER_ATTACHMENTS_DIR=/attachments
+      - TRACKER_ATTACHMENTS_HOST_DIR=${TRACKER_ATTACHMENTS_HOST_DIR:-}
       - TRACKER_ORG_ID=${ORG_ID}
       - TRACKER_TOKEN=${TRACKER_TOKEN}

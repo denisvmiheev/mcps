@@ -6,3 +6,6 @@
 *.crt
 *.key
 cert.pem/
+
+# Downloaded Tracker attachments (yandex-tracker-mcp)
+tracker-attachments/
