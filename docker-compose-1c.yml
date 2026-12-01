@@ -38,7 +38,8 @@ services:
       - OPENAI_MODEL=${OPENAI_MODEL}
       - EMBEDDING_INPUT_TYPE_ENABLED=false
     volumes:
-      - ${PATH_SSL_DB}:/app/chroma_db
+      - ${PATH_SSL_DB}/zvec_db:/app/zvec_db
+      - ${PATH_SSL_DB}/model_cache:/app/model_cache
 
   1c-platform-help:
     image: comol/1c_help_mcp:latest
@@ -56,7 +57,7 @@ services:
       - OPENAI_MODEL=${OPENAI_MODEL}
     volumes:
       - ${PATH_1C_BIN}:/1c_docs
-      - ${PATH_PLATFORM_HELP_DB}:/app/chroma_db
+      - ${PATH_PLATFORM_HELP_DB}/index:/app/index
       - ${PATH_PLATFORM_HELP_CACHE}:/app/model_cache
 
   templates-fastcode:
@@ -72,7 +73,7 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - OPENAI_MODEL=${OPENAI_MODEL}
     volumes:
-      - ${PATH_TEMPLATES_DATA}:/app/data
+      - ${PATH_TEMPLATES_DATA}:/app/chroma_db
 
 #  1c-code-metadata-mcp:
 #    image: comol/1c_code_metadata_mcp
@@ -94,28 +95,40 @@ services:
   # ==========================================================================
   # v8std MCP Server
   # Локальная документация/справочник 1С через MCP
+  # Готовый образ upstream (см. delivery/local/compose.mcp.yaml в zeegin/v8std).
+  # Поисковый индекс скачивается с v8std.ru и хранится в томе v8std-cache.
+  # Адрес для клиентов: http://127.0.0.1:8765/mcp (Streamable HTTP)
   # ==========================================================================
 
   v8std-mcp:
+    image: ${V8STD_MCP_IMAGE:-ghcr.io/zeegin/v8std-mcp:stable}
     container_name: v8std-mcp
-    build:
-      context: ${PATH_V8STD_REPO}
-      dockerfile: docker-compose/docker/Dockerfile
     restart: always
+    user: "10001:10001"
+    read_only: true
+    init: true
     ports:
-      - "127.0.0.1:8765:8765"
+      - "127.0.0.1:8765:8000"
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,uid=10001,gid=10001
+    mem_limit: 1536m
+    cpus: 2
+    pids_limit: 128
     volumes:
-      - ${PATH_V8STD_REPO}:/docs
-    working_dir: /docs
+      - v8std-cache:/var/lib/v8std-mcp
     environment:
-      V8STD_MCP_GENERATE_INDEX: auto
-      V8STD_MCP_HOST: 0.0.0.0
-      V8STD_MCP_PORT: "8765"
-    entrypoint: ["/opt/v8std/scripts/run_v8std_mcp.sh"]
+      V8STD_MCP_SITE_URL: https://v8std.ru/
+    command: ["--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      start_period: 90s
+      retries: 3
 
   # ==========================================================================
   # MCP Forms Server
@@ -175,3 +188,4 @@ networks:
 
 volumes:
   mcp_model_cache:
+  v8std-cache:
